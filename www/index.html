@@ -5350,6 +5350,8 @@ body.xmas-playing .xmas-snd[aria-pressed="false"]{background:#5d5d5d;color:#fff}
 html,body,body *{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
 img,svg,a,video,canvas{-webkit-user-drag:none!important}
 input,textarea,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}
+/* home screen: the text and buttons always use the full width (as they do in Welsh), whatever the language */
+.hero-card .hero-text{width:100%}
 </style>
 </head>
 <body>
@@ -10082,7 +10084,7 @@ function moveFinish(o){o=o||{};
    ====================================================================== */
 const PRODUCT_ID='criwcicio.unlockall';   /* must match the Product ID made in App Store Connect */
 const OPEN_LEARN=['count-footballs','memory-match','shape-sorter','kit-designer'];
-const OPEN_MOVE=['mv-copy-me','mv-traffic','mv-colour-hunt','mv-lava'];
+const OPEN_MOVE=['mv-copy-me','mv-traffic','mv-colour-hunt','mv-animal-actions'];
 const OPEN_IDS=OPEN_LEARN.concat(OPEN_MOVE);
 
 /* keep each game's own music exactly as before, then put the open games first */
@@ -10091,7 +10093,7 @@ const openFirst=(arr,open)=>{const a=open.map(id=>arr.find(g=>g.id===id)).filter
 openFirst(GAMES,OPEN_LEARN);openFirst(MOVE_GAMES,OPEN_MOVE);
 /* Active Games menu: a few games moved to set places (their music stays the same, it was fixed above) */
 {const moveTo=(id,pos)=>{const i=MOVE_GAMES.findIndex(g=>g.id===id);if(i<0)return;const g=MOVE_GAMES.splice(i,1)[0];MOVE_GAMES.splice(pos-1,0,g);};
- moveTo('mv-try',7);moveTo('mv-rocket',10);moveTo('mv-ball-lava',13);}
+ moveTo('mv-animal-actions',4);moveTo('mv-lava',6);moveTo('mv-try',7);moveTo('mv-rocket',10);moveTo('mv-ball-lava',13);}
 
 const PAY={store:null,product:null,price:'',ready:false,busy:false,msg:''};
 const PAY_PREVIEW=/paywall/.test(location.hash);
