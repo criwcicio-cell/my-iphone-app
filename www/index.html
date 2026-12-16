@@ -698,7 +698,7 @@ body::before{display:none}
 .jghost{position:absolute;inset:0;background-size:100% 100%;opacity:.22;pointer-events:none}
 .jslot{position:relative;border:1px dashed rgba(42,49,37,.25)}
 .jslot.hot{background:rgba(143,209,79,.3)}
-.jslot .jp{position:absolute;inset:0;width:100%;height:100%;border-radius:0;box-shadow:none}
+.jslot .jp{position:absolute;inset:-1px;width:auto!important;height:auto!important;aspect-ratio:auto;border-radius:0;box-shadow:none;z-index:1} /* covers the whole space, dashed edge included, so the picture lines up with the faded one underneath */
 .jtray{width:100%;max-width:520px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .jp.drag{position:relative;z-index:60}
 .jp{width:calc(min(330px,84vw) / var(--c));aspect-ratio:var(--r) / var(--c);height:auto;border-radius:6px;box-shadow:0 3px 8px rgba(42,49,37,.3);background-repeat:no-repeat}
@@ -7088,7 +7088,7 @@ function puzzleGame(api){
       isFull:z=>!!z.dataset.full,
       accept:(p,z)=>p.dataset.j===z.dataset.j,
       place(p,z){const tr=p.parentNode,after=p.nextSibling,inTray=tr&&tr.classList&&tr.classList.contains('jtray');
-        z.dataset.full='1';z.appendChild(p);p.style.display='';
+        z.dataset.full='1';z.appendChild(p);p.style.display='';p.style.width='';p.style.height='';
         /* the next waiting piece drops into the space this one left */
         if(inTray){const nxt=[...tr.querySelectorAll('.jp')].find(q=>q.style.display==='none');if(nxt)tr.insertBefore(nxt,after&&after.parentNode===tr?after:null);}
         api.sfx.pop(placed%8+2);placed++;fit();
