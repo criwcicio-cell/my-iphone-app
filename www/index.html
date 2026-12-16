@@ -5253,6 +5253,7 @@ html.mv-full #zone #mvTimer:not([hidden]){position:fixed;top:calc(var(--zTopH,80
   .welcome .hero-card{padding-bottom:calc(var(--pitchH,clamp(150px,27vh,280px)) - 40px)!important}
   .welcome .hero-card::before{height:var(--pitchH,clamp(150px,27vh,280px))!important}
   .welcome #heroArt{zoom:var(--artK,1)}
+  .welcome #heroArt .mascot{zoom:var(--masK,1)}
   .welcome .hero-text h1{zoom:var(--h1K,1)}
   .welcome .hero-card{padding-top:var(--homeTop,24px)!important}
 }
@@ -5989,12 +5990,23 @@ function renderAll(){
   $('#gameCount').textContent=t('count',{a:list.length,b:all.length});
   $('#allGrid').innerHTML=list.length?list.map(card).join(''):'<div class="empty">'+t('empty')+'<br><button class="btn ghost" data-clear style="margin-top:12px">'+t('show_all')+'</button></div>';
 }
+/* spare room on the home screen (tall phones): the character grows to fill it - the buttons never change size */
+function growArt(){
+  const m=document.querySelector('#site > main'),art=document.getElementById('heroArt');if(!m||!art)return;
+  const r=document.documentElement.style,vw=document.documentElement.clientWidth;
+  const btns=document.querySelector('.welcome .hero-btns'),card=document.querySelector('.welcome .hero-card');
+  const ok=()=>{if(m.scrollHeight-m.clientHeight>0)return false;const a=art.getBoundingClientRect();if(a.left<6||a.right>vw-6)return false;
+    /* keep a little grass showing below the buttons */
+    if(btns&&card){const b=btns.getBoundingClientRect(),c=card.getBoundingClientRect(),ph=parseFloat(getComputedStyle(card,'::before').height)||0;if(b.bottom>c.bottom-ph+30)return false;}return true;};
+  for(let k=2.4;k>1.001;k-=0.05){r.setProperty('--masK',k.toFixed(2));if(ok())return;}
+  r.removeProperty('--masK');
+}
 /* ===== home screen always fits without scrolling: shrink the pitch and mascot, never the buttons ===== */
 function fitHome(){
   const m=document.querySelector('#site > main'),w=document.getElementById('welcome');if(!m||!w||w.hidden)return;
   const r=document.documentElement.style,over=()=>m.scrollHeight-m.clientHeight;
-  ['--pitchH','--artK','--homeTop','--h1K'].forEach(v=>r.removeProperty(v));
-  let o=over();if(o<=0)return;
+  ['--pitchH','--artK','--masK','--homeTop','--h1K'].forEach(v=>r.removeProperty(v));
+  let o=over();if(o<=0){growArt();return;}
   const card=w.querySelector('.hero-card'),ph=parseFloat(getComputedStyle(card,'::before').height)||150;
   /* keep enough grass for the round logo to sit below the buttons */
   const bd=w.querySelector('.hero-badge'),bw=bd&&getComputedStyle(bd).display!=='none'?bd.getBoundingClientRect().width:0,minP=bw?bw+48+badgeLift():70;
@@ -6038,7 +6050,9 @@ function fitBadge(){
  window.addEventListener('resize',later);window.addEventListener('orientationchange',()=>setTimeout(later,300));
  window.addEventListener('load',later);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
  try{const ro=new ResizeObserver(later);ro.observe(document.querySelector('#site > main'));const ht=document.querySelector('.welcome .hero-text');if(ht)ro.observe(ht);}catch(e){}
- setTimeout(later,50);setTimeout(later,600);}
+ setTimeout(later,50);setTimeout(later,600);setTimeout(later,1200);setTimeout(later,2500);
+ window.addEventListener('pageshow',later);document.addEventListener('visibilitychange',()=>{if(!document.hidden)later();});
+ try{if(window.visualViewport)window.visualViewport.addEventListener('resize',later);}catch(e){}}
 function showPage(id){
   $('#welcome').hidden=id!=='welcome';$('#gamesPage').hidden=id!=='games';$('#movePage').hidden=id!=='moves';
   if(id==='welcome')requestAnimationFrame(()=>{fitHome();fitBadge();});
